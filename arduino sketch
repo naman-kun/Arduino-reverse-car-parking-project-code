@@ -1,0 +1,37 @@
+#include <Wire.h>
+#include <LiquidCrystal_I2C.h>
+LiquidCrystal_I2C lcd(0x3F, 16, 2);         // CHANGE ADDRESS HERE ACCORDINGLY
+#define echoPin 7                           // CHANGE PIN NUMBER HERE IF YOU WANT TO USE A DIFFERENT PIN
+#define trigPin 8                           // CHANGE PIN NUMBER HERE IF YOU WANT TO USE A DIFFERENT PIN
+long duration;
+float distance;  // Changed to float for decimal accuracy
+void setup(){
+  Serial.begin (9600);
+  pinMode(trigPin, OUTPUT);
+  pinMode(echoPin, INPUT);
+  lcd.init();
+  lcd.backlight();
+  lcd.blink_on();
+  
+  // Display "Welcome" first
+  lcd.clear();
+  lcd.print("Welcome");
+  delay(2000);           // Show welcome message for 2 seconds
+  lcd.clear();           // Clear display before showing distance
+}
+void loop(){
+  delay(150);
+  digitalWrite(trigPin, LOW);
+  delayMicroseconds(2);
+  digitalWrite(trigPin, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(trigPin, LOW);
+  duration = pulseIn(echoPin, HIGH);
+  distance = duration / 58.2;  // This already gives distance in cm
+  
+  lcd.clear();
+  lcd.print("distance :");
+  lcd.setCursor(0, 1);
+  lcd.print(distance, 1);  // Display with one decimal place accuracy
+  lcd.print(" cm");
+}
